@@ -82,6 +82,8 @@
 <!--			<version>2.0.0.RELEASE</version>-->
 <!--		</dependency>-->
 <!--		&lt;!&ndash;api文档注释&ndash;&gt;-->
+
+		<!--springfox已经停止维护，新的springdoc界面不如knife4j好看-->
 		<dependency>
 			<groupId>com.github.xiaoymin</groupId>
 			<artifactId>knife4j-spring-boot-starter</artifactId>
