@@ -288,8 +288,20 @@ public class Java8Controller {
         //将店铺名称用","连接成字符串
         List<String> list = Arrays.asList("a","b","c");
         String result = list.stream().collect(Collectors.joining(",","[","}"));
-System.out.println(result);
+        System.out.println(result);
     }
+
+    /**
+     * 空值处理
+     */
+    @RequestMapping(value = "/Optional", method = RequestMethod.GET)
+    public void Optional(){
+        String mobile = "";
+        Optional.of(mobile).ifPresent(t -> {
+            System.out.println(t);
+        });
+    }
+
 
     /**
      * 先从map缓存找，没有再查数据库
