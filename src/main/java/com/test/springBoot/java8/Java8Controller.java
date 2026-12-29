@@ -1,7 +1,9 @@
 package com.test.springBoot.java8;
 
 import com.alibaba.fastjson.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
@@ -14,6 +16,8 @@ import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -29,6 +33,9 @@ import java.util.stream.Stream;
 public class Java8Controller {
     //店铺list
     private List<ShopDO> shopList;
+    //Spring Boot内置执行器
+    @Autowired
+    private Executor executor;
 
     /**
      * 基础数据
@@ -84,6 +91,7 @@ public class Java8Controller {
 
     /**
      * 并行流
+     * 适合cpu密集型任务，不要用来IO密集型任务
      */
     @RequestMapping(value = "/parallelStream", method = RequestMethod.GET)
     public void parallelStream(){
@@ -96,9 +104,28 @@ public class Java8Controller {
 //        result.forEach(System.out::println);
         System.out.println("------------");
         //同步的方法
-
-
     }
+
+    /**
+     * completableFuture
+     * 适合IO密集型任务
+     * 注意要传入线程池，这里用spring boot自带的。如果不写会共用ForkJoinPool.commonPool。parallelStream也是用commonPool，如果卡住其他地方用到的也会卡住
+     */
+    @GetMapping("/completableFuture")
+    public JSONObject completableFuture() {
+        //supplyAsync内部是异步的。也就是下面3个瞬间完成
+        CompletableFuture<String> f1 = CompletableFuture.supplyAsync(() -> "service1", executor);
+        CompletableFuture<String> f2 = CompletableFuture.supplyAsync(() -> "service2", executor);
+        CompletableFuture<String> f3 = CompletableFuture.supplyAsync(() -> "service3", executor);
+        //等待所有的完成，如果有异常，等所有执行完毕才抛出
+        CompletableFuture.allOf(f1, f2, f3).join();
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.put("f1", f1.join());//这里不写get是因为get需要手动捕获异常
+        jsonObject.put("f2", f2.join());
+        jsonObject.put("f3", f3.join());
+        return jsonObject;
+    }
+
 
     /**
      * 去重
