@@ -297,7 +297,7 @@ public class Java8Controller {
     @RequestMapping(value = "/Optional", method = RequestMethod.GET)
     public void Optional(){
         String mobile = "";
-        Optional.of(mobile).ifPresent(t -> {
+        Optional.ofNullable(mobile).ifPresent(t -> {
             System.out.println(t);
         });
     }
