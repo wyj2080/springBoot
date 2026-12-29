@@ -110,6 +110,7 @@ public class Java8Controller {
      * completableFuture
      * 适合IO密集型任务
      * 注意要传入线程池，这里用spring boot自带的。如果不写会共用ForkJoinPool.commonPool。parallelStream也是用commonPool，如果卡住其他地方用到的也会卡住
+     * 在java21里用虚拟线程替代了这个executor
      */
     @GetMapping("/completableFuture")
     public JSONObject completableFuture() {
